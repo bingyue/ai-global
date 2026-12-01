@@ -2,13 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   ArrowUp,
   Check,
   Copy,
   Mail,
   MessageCircleMore,
-  QrCode,
   Share2,
   UsersRound,
   X,
@@ -25,13 +25,7 @@ const actions: Array<{ id: Panel; label: string; icon: typeof MessageCircleMore 
 ];
 
 function QrPlaceholder() {
-  return <div className="relative mx-auto flex aspect-square w-40 items-center justify-center overflow-hidden rounded-2xl border border-dashed border-[var(--line-strong)] bg-[var(--paper)]">
-    <div className="absolute inset-3 rounded-xl opacity-45 [background-image:linear-gradient(90deg,var(--line)_1px,transparent_1px),linear-gradient(var(--line)_1px,transparent_1px)] [background-size:12px_12px]" />
-    <div className="relative flex size-20 flex-col items-center justify-center rounded-2xl border border-[var(--line)] bg-white shadow-sm">
-      <QrCode className="size-7 text-[var(--global-blue)]" />
-      <span className="mt-1 text-[9px] font-bold text-[var(--muted)]">二维码预留</span>
-    </div>
-  </div>;
+  return <Image src="/community-qr.png" alt="AI电商出海社群二维码" width={504} height={510} unoptimized className="mx-auto h-auto w-60 max-w-full border-8 border-white" />;
 }
 
 export function FloatingActions() {
@@ -50,7 +44,6 @@ export function FloatingActions() {
 
   useEffect(() => {
     if (!active) return;
-    closeButtonRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setActive(null);
@@ -110,6 +103,10 @@ export function FloatingActions() {
 
       <div className="max-h-[min(520px,calc(100vh-180px))] overflow-y-auto p-5">
         {active === "contact" && <div className="space-y-3">
+          <div className="rounded-2xl border border-[var(--line)] bg-white p-3 text-center">
+            <Image src="/official-account-qr.jpg" alt="AI电商出海研究院微信公众号二维码" width={258} height={258} unoptimized className="mx-auto h-auto w-52 max-w-full" />
+            <p className="mt-2 text-xs text-[var(--muted)]">微信扫码关注「{siteConfig.contact.officialAccount}」</p>
+          </div>
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-4"><p className="text-[10px] font-bold tracking-[.12em] text-[var(--muted)]">站长微信</p><div className="mt-2 flex items-center justify-between gap-3"><strong className="font-mono text-lg text-[var(--ink)]">{siteConfig.contact.webmasterWechat}</strong><button onClick={() => copyText(siteConfig.contact.webmasterWechat, "站长微信 YueAGI 已复制")} className="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3 py-2 text-xs font-bold text-[var(--brand-dark)] hover:border-[var(--brand)]"><Copy className="size-3.5" />复制</button></div></div>
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--paper)] p-4"><p className="text-[10px] font-bold tracking-[.12em] text-[var(--muted)]">微信公众号</p><div className="mt-2 flex items-center justify-between gap-3"><strong className="text-sm text-[var(--ink)]">{siteConfig.contact.officialAccount}</strong><button onClick={() => copyText(siteConfig.contact.officialAccount, "公众号名称已复制")} className="flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--line)] bg-white px-3 py-2 text-xs font-bold text-[var(--brand-dark)] hover:border-[var(--brand)]"><Copy className="size-3.5" />复制</button></div></div>
           <a href={`mailto:${siteConfig.email}`} className="flex items-center gap-3 rounded-2xl border border-[var(--line)] p-4 text-sm font-semibold transition hover:border-[var(--brand)] hover:bg-[var(--brand-wash)]"><Mail className="size-4 text-[var(--brand-dark)]" />{siteConfig.email}</a>
@@ -118,8 +115,8 @@ export function FloatingActions() {
 
         {active === "community" && <div className="text-center">
           <QrPlaceholder />
-          <h3 className="mt-5 font-semibold">社群二维码待上传</h3>
-          <p className="mt-2 text-xs leading-6 text-[var(--muted)]">后续替换二维码图片即可，无需调整悬浮栏结构。当前可先通过申请页面登记。</p>
+          <h3 className="mt-5 font-semibold">扫码加入社群</h3>
+          <p className="mt-2 text-xs leading-6 text-[var(--muted)]">使用微信扫一扫，或长按保存二维码后在微信中识别。</p>
           <Link href="/community/apply" onClick={() => setActive(null)} className="mt-5 flex h-11 items-center justify-center rounded-full bg-[var(--brand)] text-sm font-bold text-[#061b24] transition hover:bg-[var(--brand-bright)]">申请加入社群</Link>
         </div>}
 
@@ -137,7 +134,16 @@ export function FloatingActions() {
       </div>
     </aside>}
 
-    <nav className="floating-toolbar fixed z-[70] flex rounded-[22px] border border-white/70 bg-white/92 p-1.5 shadow-[0_16px_50px_rgba(7,21,33,.2)] backdrop-blur-xl" aria-label="快捷操作">
+    <nav onPointerOver={(event) => {
+      if (event.pointerType !== "mouse") return;
+      const button = (event.target as HTMLElement).closest("button");
+      const label = button?.getAttribute("title");
+      if (label === "联系" || label === "社群") {
+        previousFocusRef.current = document.activeElement as HTMLElement | null;
+        setNotice("");
+        setActive(label === "联系" ? "contact" : "community");
+      }
+    }} className="floating-toolbar fixed z-[70] flex rounded-[22px] border border-white/70 bg-white/92 p-1.5 shadow-[0_16px_50px_rgba(7,21,33,.2)] backdrop-blur-xl" aria-label="快捷操作">
       {actions.map((action) => { const Icon = action.icon; return <button key={action.id} onClick={() => toggle(action.id)} className={cn("flex size-12 flex-col items-center justify-center gap-1 rounded-2xl text-[9px] font-bold text-[var(--muted)] transition hover:bg-[var(--brand-wash)] hover:text-[var(--brand-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)]", active === action.id && "bg-[var(--brand-wash)] text-[var(--brand-dark)]")} aria-expanded={active === action.id} aria-controls={active === action.id ? "floating-action-panel" : undefined} title={action.label}><Icon className="size-[18px]" />{action.label}</button> })}
       <span className="mx-1 hidden w-px bg-[var(--line)] md:block" aria-hidden />
       <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} disabled={!canScrollTop} className="flex size-12 flex-col items-center justify-center gap-1 rounded-2xl text-[9px] font-bold text-[var(--muted)] transition hover:bg-[var(--brand-wash)] hover:text-[var(--brand-dark)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand)] disabled:opacity-35" aria-label="回到页面顶部" title="回到顶部"><ArrowUp className="size-[18px]" />顶部</button>
